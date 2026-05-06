@@ -1,0 +1,16 @@
+[
+  {
+    "id": "yamaguchi-masauemon",
+    "nameJa": "山口正右衛門",
+    "descriptionJa": "伝統的な日本の陶芸品・陶磁器",
+    "tone": "職人の誇りと伝統美を大切にした、落ち着いた格調ある文体",
+    "category": "pottery"
+  },
+  {
+    "id": "journey",
+    "nameJa": "古着屋JOURNEY",
+    "descriptionJa": "厳選されたヴィンテージ・古着セレクトショップ",
+    "tone": "おしゃれでポップ、個性を大切にした親しみやすい文体",
+    "category": "fashion"
+  }
+]
