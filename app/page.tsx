@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useRef } from "react";
 import { Store, ProductData, TrendData, EMPTY_PRODUCT, EMPTY_TREND } from "@/types";
 import { stores } from "@/lib/stores";
 
@@ -158,10 +158,31 @@ const inputCls =
 export default function Home() {
   const [store, setStore] = useState<Store | null>(null);
   const [product, setProduct] = useState<ProductData>(EMPTY_PRODUCT);
+  const [photoPreview, setPhotoPreview] = useState<string | null>(null);
   const [trend, setTrend] = useState<TrendData>(EMPTY_TREND);
   const [output, setOutput] = useState("");
   const [status, setStatus] = useState<Status>("idle");
   const [errorMsg, setErrorMsg] = useState("");
+  const fileInputRef = useRef<HTMLInputElement>(null);
+
+  function handleImageChange(e: React.ChangeEvent<HTMLInputElement>) {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = (ev) => {
+      const dataUrl = ev.target?.result as string;
+      const base64 = dataUrl.split(",")[1];
+      setPhotoPreview(dataUrl);
+      setProduct((prev) => ({ ...prev, photo: base64, photoMediaType: file.type }));
+    };
+    reader.readAsDataURL(file);
+  }
+
+  function handleImageClear() {
+    setPhotoPreview(null);
+    setProduct((prev) => ({ ...prev, photo: undefined, photoMediaType: undefined }));
+    if (fileInputRef.current) fileInputRef.current.value = "";
+  }
 
   const canGenerate = !!store && !!product.name.trim() && !!trend.name.trim();
 
@@ -203,6 +224,8 @@ export default function Home() {
   function handleReset() {
     setStore(null);
     setProduct(EMPTY_PRODUCT);
+    setPhotoPreview(null);
+    if (fileInputRef.current) fileInputRef.current.value = "";
     setTrend(EMPTY_TREND);
     setOutput("");
     setStatus("idle");
@@ -286,6 +309,61 @@ export default function Home() {
                   placeholder="例: 手びねり成形、自然釉、一点もの"
                   rows={2}
                   className={`${inputCls} resize-none`}
+                />
+              </Field>
+              <Field label="商品写真">
+                <input
+                  ref={fileInputRef}
+                  type="file"
+                  accept="image/jpeg,image/png,image/webp,image/gif"
+                  onChange={handleImageChange}
+                  className="hidden"
+                />
+                {photoPreview ? (
+                  <div className="flex items-start gap-3">
+                    <img
+                      src={photoPreview}
+                      alt="商品プレビュー"
+                      className="w-24 h-24 object-cover rounded-lg border border-gray-200"
+                    />
+                    <div className="flex flex-col gap-2 pt-1">
+                      <button
+                        type="button"
+                        onClick={() => fileInputRef.current?.click()}
+                        className="text-xs text-indigo-600 hover:text-indigo-800 font-medium"
+                      >
+                        画像を変更
+                      </button>
+                      <button
+                        type="button"
+                        onClick={handleImageClear}
+                        className="text-xs text-gray-400 hover:text-red-500 font-medium"
+                      >
+                        削除
+                      </button>
+                    </div>
+                  </div>
+                ) : (
+                  <button
+                    type="button"
+                    onClick={() => fileInputRef.current?.click()}
+                    className="flex items-center gap-2 px-4 py-2 text-sm border border-dashed border-gray-300
+                               rounded-lg text-gray-500 hover:border-indigo-400 hover:text-indigo-600 transition-colors"
+                  >
+                    <svg xmlns="http://www.w3.org/2000/svg" className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.5}>
+                      <path strokeLinecap="round" strokeLinejoin="round" d="M3 16.5v2.25A2.25 2.25 0 0 0 5.25 21h13.5A2.25 2.25 0 0 0 21 18.75V16.5m-13.5-9L12 3m0 0 4.5 4.5M12 3v13.5" />
+                    </svg>
+                    画像をアップロード
+                  </button>
+                )}
+              </Field>
+              <Field label={`商品外観の説明${photoPreview ? "（任意 — 画像から自動認識）" : ""}`}>
+                <input
+                  type="text"
+                  value={product.photoDescription ?? ""}
+                  onChange={(e) => setProduct({ ...product, photoDescription: e.target.value })}
+                  placeholder={photoPreview ? "例: 白い釉薬に青みがかった模様（省略可）" : "例: 白い釉薬に青みがかった模様"}
+                  className={inputCls}
                 />
               </Field>
               <div className="grid grid-cols-2 gap-4">

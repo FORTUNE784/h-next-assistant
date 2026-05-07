@@ -14,12 +14,31 @@ export async function POST(req: NextRequest) {
 
   const prompt = buildPrompt(body);
 
+  const { product } = body;
+  const userContent: Anthropic.Messages.MessageParam["content"] = product.photo
+    ? [
+        {
+          type: "image",
+          source: {
+            type: "base64",
+            media_type: (product.photoMediaType ?? "image/jpeg") as
+              | "image/jpeg"
+              | "image/png"
+              | "image/gif"
+              | "image/webp",
+            data: product.photo,
+          },
+        },
+        { type: "text", text: prompt },
+      ]
+    : prompt;
+
   const stream = await client.messages.stream({
     model: "claude-opus-4-5",
     max_tokens: 2048,
     system:
       "あなたはプロのECサイト向け商品コンテンツライターです。魅力的で購買意欲を高める日本語コピーを作成してください。",
-    messages: [{ role: "user", content: prompt }],
+    messages: [{ role: "user", content: userContent }],
   });
 
   const encoder = new TextEncoder();

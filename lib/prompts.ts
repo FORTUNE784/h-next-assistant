@@ -3,15 +3,24 @@ import { GenerateRequest } from "@/types";
 export function buildPrompt(req: GenerateRequest): string {
   const { store, product, trend } = req;
 
+  const imageNote = product.photo
+    ? "※ 添付した商品画像から外観・素材感・雰囲気を読み取り、コンテンツに反映してください。"
+    : "";
+
+  const photoDescLine =
+    !product.photo && product.photoDescription
+      ? `\n- 商品の外観: ${product.photoDescription}`
+      : "";
+
   return `あなたは「${store.nameJa}」（${store.descriptionJa}）の商品コンテンツスペシャリストです。
 文体の指針: ${store.tone}
-
+${imageNote ? "\n" + imageNote + "\n" : ""}
 以下の商品情報と現在のトレンドをもとに、日本語で魅力的な商品コンテンツを生成してください。
 
 【商品情報】
 - 商品名: ${product.name}
 - カテゴリ: ${product.category}
-- 主な特徴: ${product.features}
+- 主な特徴: ${product.features}${photoDescLine}
 - ターゲット: ${product.targetAudience}
 - 価格帯: ${product.priceRange}
 

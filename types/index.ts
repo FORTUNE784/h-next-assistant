@@ -12,6 +12,9 @@ export interface ProductData {
   features: string;
   targetAudience: string;
   priceRange: string;
+  photoDescription?: string;
+  photo?: string;
+  photoMediaType?: string;
 }
 
 export interface TrendData {
